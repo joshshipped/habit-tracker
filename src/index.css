@@ -1,0 +1,123 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/dm-sans';
+@import '@fontsource-variable/playfair-display';
+
+@theme {
+  /* Shared brand anchors (root DESIGN.md) */
+  --color-bg: #0f0f0f;
+  --color-ink: #f5f0e8;
+  --color-ink-muted: rgba(245, 240, 232, 0.62);
+  --color-ink-faint: rgba(245, 240, 232, 0.32);
+  --color-accent: #fb923c;
+  --color-surface: rgba(255, 255, 255, 0.03);
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-line-strong: rgba(255, 255, 255, 0.16);
+
+  --font-display: 'Playfair Display Variable', 'Playfair Display', Georgia, serif;
+  --font-body: 'DM Sans Variable', 'DM Sans', system-ui, sans-serif;
+
+  /* Emil Kowalski's ease-out, the default for UI feedback */
+  --ease-out-snap: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: rgba(251, 146, 60, 0.35);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* Small uppercase label for kickers and metric names */
+.label {
+  font-family: var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font-weight: 700;
+}
+
+/* Press feedback: instant, small, never from zero */
+.press {
+  transition: transform 140ms var(--ease-out-snap);
+}
+.press:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+  .press:active {
+    transform: none;
+  }
+}
+
+/* View switch (React <ViewTransition>): a short, quiet cross-fade */
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 200ms;
+  animation-timing-function: var(--ease-out-snap);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Overview entrances. Delays come from --d on each element. Under reduced motion they are
+   switched off entirely, so nothing waits on a delay before it shows up. */
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes cell-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+.anim-bar {
+  transform-origin: left;
+  animation: bar-grow 480ms var(--ease-out-snap) both;
+  animation-delay: var(--d, 0ms);
+}
+.anim-cell {
+  animation: cell-in 260ms var(--ease-out-snap) both;
+  animation-delay: var(--d, 0ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim-bar,
+  .anim-cell {
+    animation: none !important;
+  }
+}
